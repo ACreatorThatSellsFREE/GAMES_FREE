@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Crumbs of Doubt Deluxe</title>
+<style>
+  *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
+  body{overflow:hidden;background:#0e0818;color:#fff4dc;font-family:'Trebuchet MS',sans-serif}
+  #world{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+  button{font:bold 15px 'Trebuchet MS',sans-serif;padding:9px 15px;border:0;border-bottom:4px solid #b5781f;border-radius:14px;background:#ffcf5c;color:#3a2150;cursor:pointer;touch-action:manipulation;transition:transform .08s,filter .12s}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:translateY(2px);border-bottom-width:2px}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  .btn-alt{background:#7ed957;border-bottom-color:#4d942e;color:#1d3512}
+  .btn-red{background:#ef5b3c;border-bottom-color:#a53018;color:#fff}
+  .btn-blue{background:#4d8fe0;border-bottom-color:#2c5e9c;color:#fff}
+  #topbar{position:fixed;right:10px;top:10px;display:flex;gap:8px;z-index:4;flex-wrap:wrap;justify-content:flex-end}
+  #hud{position:fixed;left:10px;top:10px;width:min(300px,52vw);text-shadow:0 1px 3px #000;pointer-events:none;font-size:14px;z-index:3}
+  #bar{height:14px;background:#000a;border-radius:7px;overflow:hidden;margin:5px 0;border:1px solid #fff2}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#7ed957,#ffcf5c);transition:width .35s}
+  #acts{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:3}
+  #mute{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4}
+  #modal{position:fixed;inset:0;display:none;padding:12px 12px 64px;background:#0e0818bb;backdrop-filter:blur(4px);overflow:auto;z-index:10;align-items:center;justify-content:center}
+  #card{margin:auto;width:min(600px,100%);background:#fff4dc;color:#3a2150;border-radius:24px;padding:20px;text-align:center;box-shadow:0 16px 48px #000c;border:3px solid #e6c690}
+  h1{font:bold 34px Georgia,serif;color:#c2571a;margin-bottom:6px}
+  h2{font:bold 24px Georgia,serif;color:#8a3b12;margin-bottom:6px}
+  #card p{margin:8px 0;line-height:1.4}
+  #card button{margin:4px}
+  .row{display:flex;gap:8px;align-items:center;text-align:left;background:#fff;border-radius:12px;padding:4px 10px;margin:5px 0;border:1px solid #e9d7b5}
+  .row b{min-width:66px}
+  .row span{flex:1;font-size:14px}
+  .srv-row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;border:1px solid #e6d1aa;text-align:left}
+  .srv-meta{font-size:12px;color:#7a5a44}
+  .field{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .field label{font-size:14px;font-weight:bold}
+  input[type="text"],select{font:15px 'Trebuchet MS',sans-serif;padding:7px 10px;border-radius:10px;border:2px solid #d9bf8e;background:#fff;color:#3a2150}
+  #chat-box{max-height:120px;overflow-y:auto;background:#fff;border:2px solid #e6d1aa;border-radius:12px;padding:8px;margin-top:8px;text-align:left;font-size:13px}
+  .chat-msg{margin:3px 0}
+  /* iPhone-style Meeting Chat & Vote Frame */
+  .iphone-shell{position:relative;width:min(450px,100%);margin:8px auto 0;background:#16161a;border-radius:40px;padding:14px;box-shadow:0 18px 40px #000b,inset 0 0 0 2px #3b3b44;color:#111;overflow:hidden}
+  .iphone-notch{width:130px;height:20px;background:#0a0a0c;border-radius:0 0 14px 14px;margin:-4px auto 10px}
+  .iphone-screen{position:relative;background:#f2f2f7;border-radius:28px;padding:12px;text-align:left;max-height:540px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .iphone-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#555;padding:0 4px 6px;border-bottom:1px solid #d8d8df}
+  .iphone-header b{color:#111;font-size:15px}
+  .iphone-list{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .iphone-row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:5px 10px;box-shadow:0 1px 3px #0001}
+  .iphone-row canvas{width:38px;height:52px;flex-shrink:0}
+  .iphone-row .meta{flex:1;min-width:0;font-size:13px;line-height:1.3}
+  .iphone-row .meta b{display:block;font-size:14px;color:#111}
+  .iphone-row .meta span{color:#555}
+  .iphone-row button{padding:6px 12px;font-size:13px;border-radius:12px;margin:0}
+  .iphone-chat{background:#fff;border-radius:16px;padding:10px;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;box-shadow:inset 0 0 0 1px #e2e2ea}
+  .bubble{align-self:flex-start;background:#e5e5ea;color:#111;padding:6px 12px;border-radius:14px 14px 14px 4px;font-size:13px;max-width:88%;word-break:break-word}
+  .bubble.me{align-self:flex-end;background:#0a84ff;color:#fff;border-radius:14px 14px 4px 14px}
+  .bubble b{font-size:11px;opacity:.75;display:block}
+  .iphone-input{display:flex;gap:8px;align-items:center}
+  .iphone-input input{flex:1;border-radius:18px;border:1px solid #d1d1d8;padding:8px 14px;font-size:14px;background:#fff;color:#111}
+  .iphone-input button{padding:8px 14px;font-size:14px;border-radius:18px;margin:0}
+  .iphone-dead-note{text-align:center;font-size:12px;font-weight:bold;color:#ff3b30;background:#ff3b3018;padding:6px 10px;border-radius:12px}
+  .iphone-crack{position:absolute;inset:0;pointer-events:none;z-index:5;width:100%;height:100%;mix-blend-mode:multiply;opacity:.85}
+  .out{animation:toss 1.8s forwards}
+  @keyframes toss{to{transform:translateX(240px) rotate(720deg) scale(.2);opacity:0}}
+  @keyframes popWin{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0deg);opacity:1}}
+  @keyframes floatCoin{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes loseShake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-10px) rotate(-1.5deg)}30%,60%,90%{transform:translateX(10px) rotate(1.5deg)}}
+  @keyframes winGlow{0%,100%{box-shadow:0 0 24px #ffcf5c88,0 16px 48px #000c}50%{box-shadow:0 0 56px #7ed957cc,0 16px 48px #000c}}
+  @keyframes loseGlow{0%,100%{box-shadow:0 0 24px #ef5b3c88,0 16px 48px #000c}50%{box-shadow:0 0 52px #ff2e2ecc,0 16px 48px #000c}}
+  .win-banner{animation:popWin .7s cubic-bezier(.2,.9,.3,1.2) forwards;background:linear-gradient(135deg,#ffe27a,#ff9f43);color:#3a2150;padding:12px 16px;border-radius:16px;margin:10px auto;display:inline-block;font:bold 22px Georgia,serif;box-shadow:0 8px 24px #ff9f4366}
+  .lose-banner{animation:loseShake .6s ease-in-out;background:linear-gradient(135deg,#ff4d4d,#7a1228);color:#fff;padding:12px 16px;border-radius:16px;margin:10px auto;display:inline-block;font:bold 22px Georgia,serif;box-shadow:0 8px 24px #ff2e2e66}
+  .card-win{animation:winGlow 1.4s ease-in-out infinite;border-color:#7ed957 !important}
+  .card-lose{animation:loseShake .5s ease-in-out,loseGlow 1.4s ease-in-out infinite;border-color:#ef5b3c !important}
+  .coin-icon{display:inline-block;animation:floatCoin 1.2s ease-in-out infinite;font-size:26px;margin-right:6px}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0;max-height:360px;overflow-y:auto;padding-right:4px}
+  .shop-item{background:#fff;border:2px solid #e6d1aa;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .shop-item b{font-size:14px}
+  #spec-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#0e0818dd;border:2px solid #ffcf5c;border-radius:18px;padding:8px 14px;z-index:5;color:#fff4dc}
+  #loader{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#2a1742,#0e0818);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:50;transition:opacity .4s}
+  #loader.done{opacity:0;pointer-events:none}
+  #load-bar{width:min(300px,76vw);height:14px;background:#000a;border-radius:7px;overflow:hidden;border:1px solid #fff3}
+  #load-fill{height:100%;width:0;background:linear-gradient(90deg,#7ed957,#ffcf5c);transition:width .2s}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="topbar">
+  <button id="btn-market">🛍 <span id="tok-count">0</span> 🪙</button>
+  <button id="btn-public" class="btn-blue">Public Servers</button>
+  <button id="btn-avatar">Avatar</button>
+  <button id="btn-settings">Settings</button>
+</div>
+<div id="hud" style="display:none">
+  <div id="info"></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="msg"></div>
+</div>
+<div id="acts" style="display:none"></div>
+<div id="spec-bar">
+  <button id="spec-prev">◀</button>
+  <b id="spec-name">Spectating</b>
+  <button id="spec-next">▶</button>
+</div>
+<button id="mute">Sound on</button>
+<div id="modal"><div id="card"></div></div>
+<div id="loader">
+  <h1 style="color:#ffcf5c;text-shadow:0 4px 16px #000">Crumbs of Doubt</h1>
+  <div style="background:#ef5b3c;color:#fff;font-weight:bold;padding:6px 14px;border-radius:12px;letter-spacing:1px;box-shadow:0 4px 16px #ef5b3c88;font-size:14px">🎵 COPYRIGHT MUSIC!</div>
+  <canvas id="load-cv" width="320" height="120"></canvas>
+  <div id="load-bar"><div id="load-fill"></div></div>
+  <div id="load-msg" style="font-size:14px;color:#fff4dc">Warming up the ovens...</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const rand = n => Math.random() * n;
+const pick = a => a[Math.random() * a.length | 0];
+const cv = $('world'), X = cv.getContext('2d'), modal = $('modal'), card = $('card');
+
+// Account & cloud persistence state
+let db = null, auth = null, currentUser = null, cloudReady = false;
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+let avatar = { name: 'You', color: '#2ec4b6', fur: '#ffd9b0', ears: 0, hat: 'toque', expr: 'normal' };
+let tokens = 0;
+let owned = ['toque', 'none', '#2ec4b6', 'normal'];
+
+// Load saved avatar & wallet from localStorage immediately on boot
+try {
+  const savedAv = JSON.parse(localStorage.getItem('cod_avatar') || 'null');
+  if (savedAv && typeof savedAv === 'object') Object.assign(avatar, savedAv);
+  const savedTok = Number(localStorage.getItem('cod_tokens'));
+  if (!Number.isNaN(savedTok) && savedTok > 0) tokens = savedTok;
+  const savedOwned = JSON.parse(localStorage.getItem('cod_owned') || 'null');
+  if (Array.isArray(savedOwned)) owned = savedOwned;
+} catch {}
+
+async function saveAccountData() {
+  const tc = $('tok-count'); if (tc) tc.textContent = tokens;
+  try {
+    localStorage.setItem('cod_avatar', JSON.stringify(avatar));
+    localStorage.setItem('cod_tokens', String(tokens));
+    localStorage.setItem('cod_owned', JSON.stringify(owned));
+  } catch {}
+  if (!db || !currentUser) return;
+  try {
+    const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+    await setDoc(ref, { tokens, owned, avatar }, { merge: true });
+  } catch (err) {
+    console.warn('Could not save account data:', err);
+  }
+}
+
+async function initAccount() {
+  try {
+    if (typeof __firebase_config === 'undefined') return;
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+    currentUser = auth.currentUser;
+    if (!currentUser) return;
+    const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (typeof data.tokens === 'number') tokens = data.tokens;
+      if (Array.isArray(data.owned)) owned = data.owned;
+      if (data.avatar && typeof data.avatar === 'object') Object.assign(avatar, data.avatar);
+    } else {
+      await setDoc(ref, { tokens, owned, avatar });
+    }
+    cloudReady = true;
+    const tc = $('tok-count'); if (tc) tc.textContent = tokens;
+  } catch (err) {
+    console.warn('Account sync unavailable:', err);
+  }
+}
+
+const saveAvatar = () => { saveAccountData(); };
+const saveWallet = () => { saveAccountData(); };
+
+const RN = ['Flour Mill','Ovens','Pantry','Cellar','Dining Hall','Freezer','Garden','Bakery Counter','Attic'];
+const FLOOR = ['#b08e68','#9e5a47','#8c735b','#5b5563','#a87856','#6f8fa8','#5a8248','#b5835a','#7a6352'];
+const rooms = RN.map((n, i) => ({
+  n,
+  x: 120 + (i % 3) * 420,
+  y: 120 + ((i / 3) | 0) * 330,
+  w: 360,
+  h: 270
+}));
+const halls = [];
+for (let r = 0; r < 3; r++) {
+  for (let c = 0; c < 3; c++) {
+    const rm = rooms[r * 3 + c];
+    if (c < 2) halls.push({ x: rm.x + rm.w - 4, y: rm.y + 100, w: 68, h: 70 });
+    if (r < 2) halls.push({ x: rm.x + 145, y: rm.y + rm.h - 4, w: 70, h: 68 });
+  }
+}
+const at = (i, x, y) => ({ x: rooms[i].x + x, y: rooms[i].y + y });
+const mid = i => at(i, 180, 135);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const SHOP_ITEMS = [
+  { id: 'toque', name: 'Chef Toque', type: 'hat', price: 0, icon: '👨‍🍳' },
+  { id: 'crown', name: 'Golden Crown', type: 'hat', price: 150, icon: '👑' },
+  { id: 'beret', name: 'Berry Beret', type: 'hat', price: 100, icon: '🎨' },
+  { id: 'bow', name: 'Sweet Bow', type: 'hat', price: 100, icon: '🎀' },
+  { id: 'band', name: 'Red Band', type: 'hat', price: 80, icon: '🎗️' },
+  { id: 'halo', name: 'Sugar Halo', type: 'hat', price: 250, icon: '😇' },
+  { id: 'wizard', name: 'Wizard Hat', type: 'hat', price: 300, icon: '🧙' },
+  { id: 'party', name: 'Party Cone', type: 'hat', price: 120, icon: '🎉' },
+  { id: 'none', name: 'No Hat', type: 'hat', price: 0, icon: '🚫' },
+  { id: '#2ec4b6', name: 'Teal Apron', type: 'color', price: 0, icon: '👕' },
+  { id: '#7ed957', name: 'Matcha Apron', type: 'color', price: 100, icon: '🍵' },
+  { id: '#4d8fe0', name: 'Royal Apron', type: 'color', price: 120, icon: '💙' },
+  { id: '#1b1429', name: 'Midnight Apron', type: 'color', price: 200, icon: '🌌' },
+  { id: 'normal', name: 'Classic Eyes', type: 'expr', price: 0, icon: '🙂' },
+  { id: 'shades', name: 'Cool Shades', type: 'expr', price: 150, icon: '😎' },
+  { id: 'wink', name: 'Cheeky Wink', type: 'expr', price: 100, icon: '😉' },
+  { id: 'star', name: 'Starry Eyes', type: 'expr', price: 200, icon: '🤩' },
+  { id: 'blush', name: 'Sweet Blush', type: 'expr', price: 100, icon: '😊' },
+  { id: 'angry', name: 'Sus Brow', type: 'expr', price: 120, icon: '🤨' },
+  { id: 'sleepy', name: 'Sleepy Chef', type: 'expr', price: 80, icon: '😴' }
+];
+
+const inR = (r, x, y) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+const walk = (x, y) => rooms.some(r => inR(r, x, y)) || halls.some(r => inR(r, x, y));
+const roomOf = p => rooms.findIndex(r => inR(r, p.x, p.y));
+
+const CHUTE = { 0: 8, 8: 0, 2: 6, 6: 2 };
+const chute = i => at(i, 300, 215);
+const FUSE = at(3, 285, 190);
+const CAST = [
+  ['You','teal','#2ec4b6','#ffd9b0',0],
+  ['Mabel','plum','#b05fc4','#8fcf6a',3],
+  ['Otto','mustard','#e0a800','#a8714a',1],
+  ['Juniper','tomato','#ef5b3c','#f08c3a',0],
+  ['Basil','green','#5a9e4b','#e9e4dc',2],
+  ['Clem','blue','#4d8fe0','#9b9da8',0],
+  ['Pip','pink','#e86fa3','#f7f0e6',1],
+  ['Nutmeg','brown','#8a5a44','#d9b36c',2]
+];
+const ACT = {
+  use: ['Use','e'],
+  report: ['Report','r'],
+  bell: ['Ring bell','b'],
+  gobble: ['Gobble','q'],
+  chute: ['Chute','v'],
+  blackout: ['Blackout','f']
+};
+const TASK_NAMES = ['Knead','Pull','Recipe','Mouse','Frost','Roll'];
+const STARS = Array.from({ length: 120 }, () => ({
+  x: rand(1), y: rand(1), r: 0.6 + rand(1.8), p: rand(6.28), s: 0.5 + rand(2)
+}));
+
+let settings = { zoom: 1, vignette: 0.94, minimap: true, trails: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('cod_settings') || '{}')); } catch {}
+const saveSettings = () => { try { localStorage.setItem('cod_settings', JSON.stringify(settings)); } catch {} };
+
+let specIdx = 0;
+
+let P = [], me, mode = 'menu', practice = false, isPublic = false, currentServer = null;
+let tasks = [], bits = [], trails = [], cool = 0, dark = 0, darkCool = 0, bells = 1;
+let keys = {}, joy = null, time = 0, msg = '', timer = null, AC = null, muted = false, beat = 0;
+let roleChoice = null; // 'baker' | 'gobbler' | null
+
+// Cross-tab multiplayer channel (real players only in public servers)
+const MY_ID = 'p_' + Math.random().toString(36).slice(2, 9);
+let bc = null;
+let remotePeers = new Map();
+let chatLog = [];
+const DEFAULT_SERVERS = [
+  { id: 'pub-10', name: 'Morning Croissant Lounge', max: 10, gobs: 2 },
+  { id: 'pub-20', name: 'Grand Oven Hall', max: 20, gobs: 3 },
+  { id: 'pub-30', name: 'Midnight Bakery Chaos', max: 30, gobs: 4 }
+];
+function getServers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cod_public_servers') || '[]');
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return DEFAULT_SERVERS.slice();
+}
+function saveServers(list) {
+  try { localStorage.setItem('cod_public_servers', JSON.stringify(list)); } catch {}
+}
+try {
+  bc = new BroadcastChannel('crumbs_of_doubt_net');
+  bc.onmessage = e => {
+    const d = e.data;
+    if (!d || d.from === MY_ID) return;
+    if (!currentServer || d.srv !== currentServer.id) return;
+    if (d.type === 'state') {
+      remotePeers.set(d.from, { ...d.player, id: d.from, ts: Date.now() });
+    } else if (d.type === 'leave') {
+      remotePeers.delete(d.from);
+    } else if (d.type === 'chat') {
+      chatLog.push({ name: d.name, text: d.text });
+      if (chatLog.length > 40) chatLog.shift();
+      renderChat();
+    }
+  };
+} catch {}
+
+function broadcast(payload) {
+  if (!bc || !currentServer) return;
+  try { bc.postMessage({ ...payload, from: MY_ID, srv: currentServer.id }); } catch {}
+}
+
+function audio() {
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (A) { AC = AC || new A(); AC.resume(); }
+}
+function snd(f, len, type = 'sine', delay = 0, vol = 0.1) {
+  if (!AC || muted) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + delay;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t); o.stop(t + len);
+}
+// Intense driving suspense soundtrack (faster tempo, sawtooth bass, minor arpeggios, percussion)
+setInterval(() => {
+  if (mode === 'meet' || mode === 'load') return;
+  const i = beat++;
+  // Heavy kick pulse on downbeats
+  if (i % 4 === 0) {
+    snd(90, 0.18, 'triangle', 0, 0.085);
+    snd(55, 0.22, 'sine', 0.01, 0.07);
+  }
+  // Sharp off-beat snare/hat tension hit
+  if (i % 2 === 1) {
+    snd(1200, 0.03, 'square', 0, dark ? 0.025 : 0.015);
+  }
+  // Dark driving minor bassline (D minor / Phrygian tension)
+  const bass = [73.42, 73.42, 77.78, 73.42, 65.41, 65.41, 82.41, 69.30];
+  if (i % 2 === 0) {
+    snd(bass[(i >> 1) % bass.length], 0.16, 'sawtooth', 0, dark ? 0.045 : 0.03);
+  }
+  // Tense high-pitched arpeggio stabs
+  const arp = [293.66, 311.13, 440, 349.23, 293.66, 466.16, 440, 311.13];
+  if (dark || i % 2 === 0 || rand(1) < 0.35) {
+    snd(arp[(i * 3 + (i >> 3)) % arp.length], 0.11, 'sawtooth', 0, dark ? 0.024 : 0.014);
+  }
+}, 145);
+
+function chef(c, p, x, y, t = 0) {
+  const dot = (ax, ay, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(ax, ay, r, 0, 7); c.fill(); };
+  const step = p.moving ? Math.sin(t * 14) * 4 : 0;
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = '#0004';
+  c.beginPath(); c.ellipse(0, 23, 18, 6, 0, 0, 7); c.fill();
+  if (p.body) { c.translate(0, 8); c.rotate(1.57); } else { c.translate(0, -Math.abs(step) / 2); }
+  dot(-7, 20 + step / 2, 5, '#4a3040');
+  dot(7, 20 - step / 2, 5, '#4a3040');
+  c.fillStyle = p.color;
+  c.beginPath(); c.moveTo(-10, -4); c.lineTo(10, -4); c.lineTo(15, 19); c.lineTo(-15, 19); c.fill();
+  c.fillStyle = '#fff8'; c.fillRect(-6, 4, 12, 12);
+  c.fillStyle = p.fur;
+  if (p.ears === 0) [-1, 1].forEach(k => { c.beginPath(); c.moveTo(k * 3, -22); c.lineTo(k * 16, -30); c.lineTo(k * 13, -10); c.fill(); });
+  if (p.ears === 1) { dot(-12, -22, 6, p.fur); dot(12, -22, 6, p.fur); }
+  if (p.ears === 2) [-1, 1].forEach(k => { c.beginPath(); c.ellipse(k * 8, -30, 4, 12, k * 0.3, 0, 7); c.fill(); });
+  dot(0, -12, 14, p.fur);
+  const d = p.face || 0, ey = p.ears === 3 ? -24 : -14;
+  if (p.ears === 3) { dot(-8, -23, 6, p.fur); dot(8, -23, 6, p.fur); }
+  if (p.body) { c.fillStyle = '#221'; c.fillRect(-9, ey, 6, 2); c.fillRect(3, ey, 6, 2); }
+  else if (p.gob && p.showEvil) { dot(-6 + d * 3, ey, 3.2, '#ff2e2e'); dot(6 + d * 3, ey, 3.2, '#ff2e2e'); }
+  else {
+    const ex = p.expr || 'normal';
+    if (ex === 'shades') {
+      c.fillStyle = '#111';
+      c.fillRect(-11 + d * 2, ey - 3, 9, 6);
+      c.fillRect(2 + d * 2, ey - 3, 9, 6);
+      c.fillRect(-2 + d * 2, ey - 2, 4, 2);
+      c.fillStyle = '#fff5'; c.fillRect(-9 + d * 2, ey - 2, 3, 2); c.fillRect(4 + d * 2, ey - 2, 3, 2);
+    } else if (ex === 'wink') {
+      dot(-6 + d * 3, ey, 2.5, '#221');
+      c.fillStyle = '#221'; c.fillRect(3 + d * 3, ey - 1, 6, 2);
+    } else if (ex === 'star') {
+      dot(-6 + d * 3, ey, 3.2, '#ffcf5c'); dot(6 + d * 3, ey, 3.2, '#ffcf5c');
+      dot(-6 + d * 3, ey, 1.4, '#fff'); dot(6 + d * 3, ey, 1.4, '#fff');
+    } else if (ex === 'blush') {
+      dot(-6 + d * 3, ey, 2.5, '#221'); dot(6 + d * 3, ey, 2.5, '#221');
+      dot(-9 + d * 2, ey + 5, 3, '#ff6b9d88'); dot(9 + d * 2, ey + 5, 3, '#ff6b9d88');
+    } else if (ex === 'angry') {
+      dot(-6 + d * 3, ey, 2.5, '#221'); dot(6 + d * 3, ey, 2.5, '#221');
+      c.strokeStyle = '#221'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-9 + d * 2, ey - 5); c.lineTo(-3 + d * 2, ey - 2); c.moveTo(9 + d * 2, ey - 5); c.lineTo(3 + d * 2, ey - 2); c.stroke();
+    } else if (ex === 'sleepy') {
+      c.fillStyle = '#221'; c.fillRect(-9 + d * 3, ey, 6, 2); c.fillRect(3 + d * 3, ey, 6, 2);
+    } else {
+      dot(-6 + d * 3, ey, 2.5, '#221'); dot(6 + d * 3, ey, 2.5, '#221');
+    }
+  }
+  dot(d * 4, -8, 2.5, '#7a3b3b');
+  const hat = p.hat || 'toque';
+  if (hat === 'toque') {
+    c.fillStyle = '#fff'; c.fillRect(-8, -30, 16, 7);
+    dot(-6, -32, 5, '#fff'); dot(6, -32, 5, '#fff'); dot(0, -35, 7, '#fff');
+  } else if (hat === 'crown') {
+    c.fillStyle = '#ffcf5c';
+    c.beginPath(); c.moveTo(-10, -24); c.lineTo(-10, -36); c.lineTo(-4, -30); c.lineTo(0, -38); c.lineTo(4, -30); c.lineTo(10, -36); c.lineTo(10, -24); c.closePath(); c.fill();
+  } else if (hat === 'beret') {
+    c.fillStyle = '#b03052'; c.beginPath(); c.ellipse(-2, -26, 13, 6, -0.2, 0, 7); c.fill(); dot(-2, -32, 3, '#b03052');
+  } else if (hat === 'bow') {
+    c.fillStyle = '#ff6b9d'; dot(-6, -26, 4.5, '#ff6b9d'); dot(6, -26, 4.5, '#ff6b9d'); dot(0, -26, 3, '#ffcf5c');
+  } else if (hat === 'band') {
+    c.fillStyle = '#ef5b3c'; c.fillRect(-12, -24, 24, 5);
+  } else if (hat === 'halo') {
+    c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, -32, 12, 4, 0, 0, 7); c.stroke();
+  } else if (hat === 'wizard') {
+    c.fillStyle = '#4a2c82'; c.beginPath(); c.moveTo(-14, -24); c.lineTo(0, -48); c.lineTo(14, -24); c.closePath(); c.fill();
+    c.fillStyle = '#ffcf5c'; c.fillRect(-14, -26, 28, 4); dot(0, -36, 2, '#ffcf5c');
+  } else if (hat === 'party') {
+    c.fillStyle = '#ef5b3c'; c.beginPath(); c.moveTo(-10, -24); c.lineTo(0, -44); c.lineTo(10, -24); c.closePath(); c.fill();
+    dot(0, -45, 3.5, '#ffcf5c');
+  }
+  c.restore();
+}
+function face(p) {
+  const c = document.createElement('canvas'); c.width = 52; c.height = 70;
+  chef(c.getContext('2d'), { ...p, body: 0, moving: 0, face: 0 }, 26, 43);
+  return c;
+}
+
+function show(html, btns = []) {
+  modal.style.display = 'flex';
+  card.innerHTML = html;
+  if (btns.length) {
+    const d = document.createElement('div');
+    btns.forEach(([t, f, cls]) => {
+      const b = document.createElement('button');
+      b.textContent = t;
+      if (cls) b.className = cls;
+      b.onclick = () => { audio(); f(); };
+      d.append(b);
+    });
+    card.append(d);
+  }
+}
+const hide = () => { modal.style.display = 'none'; keys = {}; joy = null; };
+const lineup = list => {
+  const d = document.createElement('div');
+  d.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:4px 0';
+  list.slice(0, 8).forEach(p => d.append(face(p)));
+  card.prepend(d);
+};
+
+function makeMe() {
+  return {
+    id: MY_ID, name: avatar.name || 'You', word: 'custom',
+    color: avatar.color, fur: avatar.fur, ears: avatar.ears, hat: avatar.hat, expr: avatar.expr || 'normal',
+    alive: true, gob: false, done: 0, ai: false, x: mid(4).x, y: mid(4).y, path: [], wait: 0
+  };
+}
+function cast(n) {
+  me = makeMe();
+  if (isPublic) {
+    P = [me];
+    return;
+  }
+  P = [me];
+  for (let i = 1; i < n; i++) {
+    const [, word, color, fur, ears] = CAST[i % CAST.length];
+    const name = CAST[i % CAST.length][0];
+    P.push({ id: 'ai_' + i, name, word, color, fur, ears, hat: i % 2 ? 'toque' : 'beret', alive: true, gob: false, done: 0, ai: true });
+  }
+}
+function spawn() {
+  P.forEach((p, i) => {
+    const a = (i / Math.max(1, P.length)) * 6.28;
+    p.x = mid(4).x + Math.cos(a) * 95;
+    p.y = mid(4).y + Math.sin(a) * 75;
+    p.path = []; p.wait = 1 + rand(2); p.saw = null; p.body = null; p.fix = false;
+  });
+  cool = 12; dark = 0; darkCool = 18; bits = []; trails = [];
+}
+
+function menu() {
+  clearInterval(timer);
+  if (currentServer) { broadcast({ type: 'leave' }); }
+  isPublic = false; currentServer = null; remotePeers.clear();
+  mode = 'menu'; practice = false; tasks = []; specIdx = 0;
+  saveWallet();
+  cast(8); spawn();
+  show(
+    '<h1>Crumbs of Doubt</h1><p>Eight bakers. One Gobbler. Bake orders, spot clues, or join a live Public Server.</p>',
+    [
+      ['Play', roles, 'btn-alt'],
+      ['Marketplace', openMarket],
+      ['Public Servers', openPublicServers, 'btn-blue'],
+      ['Practice', () => start(false, true)],
+      ['Avatar Studio', openAvatar],
+      ['How to play', help]
+    ]
+  );
+  lineup(P);
+}
+
+function roles() {
+  show(
+    '<h2>Pick your role</h2><p>Choose explicitly or let the oven decide.</p>',
+    [
+      ['Baker', () => { roleChoice = 'baker'; start(false); }, 'btn-alt'],
+      ['Gobbler', () => { roleChoice = 'gobbler'; start(true); }, 'btn-red'],
+      ['Surprise me', () => { roleChoice = null; start(); }],
+      ['Back', menu]
+    ]
+  );
+}
+
+function help() {
+  show(
+    '<h2>How to play</h2>' +
+    '<p><b>Bakers:</b> finish orders at the ★ spots (6 mini-games!), fix the Cellar fuse during blackouts, report sleepers, and vote out the Gobbler.</p>' +
+    '<p><b>Gobbler:</b> gobble bakers when unseen, trigger blackouts, and escape through flour chutes.</p>' +
+    '<p><b>Public Servers:</b> join code-free 10/20/30-player lobbies with <b>real players only</b> (no AI bots; syncs across open tabs).</p>' +
+    '<p><b>Controls:</b> WASD / Arrows or drag to move. Keys: E use, R report, B bell, Q gobble, V chute, F blackout.</p>',
+    [['Back', menu]]
+  );
+}
+
+function start(role, solo) {
+  isPublic = false; currentServer = null; remotePeers.clear();
+  practice = !!solo;
+  cast(solo ? 1 : 8);
+  P.forEach(p => p.gob = false);
+  if (!solo) {
+    const resolved = role !== undefined ? role : (roleChoice === 'gobbler' ? true : roleChoice === 'baker' ? false : null);
+    if (resolved === true) {
+      me.gob = true;
+    } else if (resolved === false) {
+      me.gob = false;
+      P[1 + (rand(P.length - 1) | 0)].gob = true;
+    } else {
+      P[rand(P.length) | 0].gob = true;
+    }
+  }
+  spawn(); bells = 1;
+  tasks = me.gob ? [] : [0,1,2,3,4,5,6,7,8].sort(() => rand(1) - 0.5).slice(0, 6).map((r, i) => {
+    const [x, y] = pick([[75,100],[285,100],[120,215]]);
+    return { ...at(r, x, y), kind: i % 6, done: false };
+  });
+  msg = me.gob ? 'Catch bakers when nobody is looking.' : 'Follow the ★ dots to bake orders.';
+  if (solo) { mode = 'play'; return hide(); }
+  mode = 'reveal';
+  show(
+    `<h1>${me.gob ? 'You are the Gobbler' : 'You are a Baker'}</h1>` +
+    `<p>${me.gob ? 'Act sweet. Strike when you are alone.' : 'One Gobbler is hiding among you.'}</p>`,
+    [['Start', () => { mode = 'play'; hide(); }, me.gob ? 'btn-red' : 'btn-alt']]
+  );
+  lineup(me.gob ? [{ ...me, showEvil: true }] : P);
+}
+
+function openPublicServers() {
+  const servers = getServers();
+  const rows = servers.map(s =>
+    `<div class="srv-row"><div><b>${s.name}</b><div class="srv-meta">Max ${s.max} players · ${s.gobs} Gobblers · Real players only</div></div>` +
+    `<button class="btn-blue" onclick="window._joinPub('${s.id}')">Join</button></div>`
+  ).join('');
+  show(
+    `<h2>Public Servers</h2><p style="font-size:13px">No room codes required. Only real connected players join.</p>` +
+    `<div>${rows}</div>` +
+    `<hr style="margin:12px 0;border:1px solid #e6d1aa">` +
+    `<h3>Create a Public Server</h3>` +
+    `<div class="field"><input id="srv-name" type="text" placeholder="Server name" maxlength="26" value="Golden Hearth">` +
+    `<select id="srv-max"><option value="10">Max 10</option><option value="20">Max 20</option><option value="30">Max 30</option></select>` +
+    `<select id="srv-gobs"><option value="1">1 Gobbler</option><option value="2" selected>2 Gobblers</option><option value="3">3 Gobblers</option><option value="4">4 Gobblers</option></select></div>`,
+    [
+      ['Create & Join', () => window._createPub(), 'btn-alt'],
+      ['Back', menu]
+    ]
+  );
+}
+window._joinPub = id => {
+  const srv = getServers().find(s => s.id === id); if (!srv) return;
+  clearInterval(timer);
+  isPublic = true; currentServer = srv; remotePeers.clear(); chatLog = [];
+  practice = false; bells = 1;
+  cast(1); spawn();
+  tasks = [0,1,2,3,4,5,6,7,8].sort(() => rand(1) - 0.5).slice(0, 6).map((r, i) => {
+    const [x, y] = pick([[75,100],[285,100],[120,215]]);
+    return { ...at(r, x, y), kind: i % 6, done: false };
+  });
+  msg = `Joined ${srv.name} (real players only).`;
+  mode = 'play'; hide();
+};
+window._createPub = () => {
+  const name = ($('srv-name')?.value || '').trim() || 'Golden Hearth';
+  const max = Number($('srv-max')?.value || 10);
+  const gobs = Number($('srv-gobs')?.value || 2);
+  const list = getServers();
+  const id = 'pub-' + Date.now();
+  list.unshift({ id, name, max, gobs });
+  saveServers(list);
+  window._joinPub(id);
+};
+
+function openMarket() {
+  const itemsHtml = SHOP_ITEMS.map(it => {
+    const has = owned.includes(it.id);
+    const cur = it.type === 'hat' ? avatar.hat : it.type === 'expr' ? (avatar.expr || 'normal') : avatar.color;
+    const eq = cur === it.id;
+    const label = eq ? 'Equipped' : has ? 'Equip' : `Buy ${it.price} 🪙`;
+    const cls = eq ? 'btn-alt' : has ? 'btn-blue' : '';
+    return `<div class="shop-item"><div style="font-size:28px">${it.icon}</div><b>${it.name}</b><button class="${cls}" ${eq ? 'disabled' : ''} onclick="window._buyItem('${it.id}')">${label}</button></div>`;
+  }).join('');
+  show(
+    `<h2>Bakery Marketplace</h2><p>Balance: <b>${tokens} 🪙 Tokens</b></p><p style="font-size:13px">Hats, Faces & Aprons! Win AI/Practice: <b>+100 Tokens</b> · Win Public: <b>+200 Tokens</b></p><div class="shop-grid">${itemsHtml}</div>`,
+    [['Back', () => (mode === 'play' ? hide() : menu())]]
+  );
+}
+window._buyItem = id => {
+  const it = SHOP_ITEMS.find(x => x.id === id); if (!it) return;
+  if (!owned.includes(id)) {
+    if (tokens < it.price) { snd(120, 0.2, 'square'); return; }
+    tokens -= it.price;
+    owned.push(id);
+    snd(780, 0.15, 'triangle');
+  }
+  if (it.type === 'hat') avatar.hat = id;
+  if (it.type === 'color') avatar.color = id;
+  if (it.type === 'expr') avatar.expr = id;
+  saveAvatar(); saveWallet();
+  openMarket();
+};
+
+function openAvatar() {
+  show(
+    `<h2>Avatar Studio</h2>` +
+    `<div style="margin:6px auto"><canvas id="av-prev" width="120" height="120"></canvas></div>` +
+    `<div class="field"><label>Name</label><input id="av-name" type="text" maxlength="12" value="${avatar.name}"></div>` +
+    `<div class="field"><label>Apron</label><input id="av-col" type="color" value="${avatar.color}">` +
+    `<label>Fur/Skin</label><input id="av-fur" type="color" value="${avatar.fur}"></div>` +
+    `<div class="field"><label>Ears</label><select id="av-ears">` +
+    `<option value="0" ${avatar.ears==0?'selected':''}>Cat</option><option value="1" ${avatar.ears==1?'selected':''}>Bear</option>` +
+    `<option value="2" ${avatar.ears==2?'selected':''}>Bunny</option><option value="3" ${avatar.ears==3?'selected':''}>Frog</option></select>` +
+    `<label>Hat</label><select id="av-hat">` +
+    `<option value="toque" ${avatar.hat==='toque'?'selected':''}>Toque</option><option value="crown" ${avatar.hat==='crown'?'selected':''}>Crown</option>` +
+    `<option value="beret" ${avatar.hat==='beret'?'selected':''}>Beret</option><option value="bow" ${avatar.hat==='bow'?'selected':''}>Bow</option>` +
+    `<option value="band" ${avatar.hat==='band'?'selected':''}>Band</option><option value="none" ${avatar.hat==='none'?'selected':''}>None</option></select></div>`,
+    [
+      ['Save', () => { saveAvatar(); menu(); }, 'btn-alt'],
+      ['Cancel', menu]
+    ]
+  );
+  const drawPrev = () => {
+    const pc = $('av-prev'); if (!pc) return;
+    const ctx = pc.getContext('2d'); ctx.clearRect(0, 0, 120, 120);
+    chef(ctx, { ...avatar, moving: 0, face: 0 }, 60, 82, 0);
+  };
+  ['av-name','av-col','av-fur','av-ears','av-hat'].forEach(id => {
+    $(id).oninput = () => {
+      avatar.name = $('av-name').value.trim() || 'You';
+      avatar.color = $('av-col').value;
+      avatar.fur = $('av-fur').value;
+      avatar.ears = Number($('av-ears').value);
+      avatar.hat = $('av-hat').value;
+      drawPrev();
+    };
+  });
+  drawPrev();
+}
+
+function openSettings() {
+  show(
+    `<h2>Settings</h2>` +
+    `<div class="field"><label>Camera Zoom</label><input id="st-zoom" type="range" min="0.7" max="1.35" step="0.05" value="${settings.zoom}"></div>` +
+    `<div class="field"><label>Darkness</label><input id="st-vig" type="range" min="0.4" max="0.98" step="0.02" value="${settings.vignette}"></div>` +
+    `<div class="field"><label><input id="st-map" type="checkbox" ${settings.minimap?'checked':''}> Minimap</label>` +
+    `<label><input id="st-tr" type="checkbox" ${settings.trails?'checked':''}> Flour Trails</label></div>`,
+    [
+      ['Save', () => {
+        settings.zoom = Number($('st-zoom').value);
+        settings.vignette = Number($('st-vig').value);
+        settings.minimap = $('st-map').checked;
+        settings.trails = $('st-tr').checked;
+        saveSettings();
+        if (mode === 'play') hide(); else menu();
+      }, 'btn-alt'],
+      ['Main Menu', menu]
+    ]
+  );
+}
+
+function route(p, goal) {
+  let a = roomOf(p); if (a < 0) a = 4;
+  const b = goal.room ?? (rand(9) | 0);
+  let c = a % 3, r = a / 3 | 0;
+  const path = [mid(a)];
+  while (c !== b % 3) { c += Math.sign(b % 3 - c); path.push(mid(r * 3 + c)); }
+  while (r !== (b / 3 | 0)) { r += Math.sign((b / 3 | 0) - r); path.push(mid(r * 3 + c)); }
+  path.push(goal.x ? goal : at(b, 60 + rand(240), 70 + rand(150)));
+  p.path = path;
+}
+const goal = p => p.fix && dark ? { room: 3, ...FUSE } : (p.gob && cool < 6 && P.length > 1 ? { room: Math.max(0, roomOf(pick(P.filter(q => q.alive && q !== p)))) } : {});
+function aiStep(p, dt, speed) {
+  p.moving = false;
+  if (p.wait > 0) { p.wait -= dt; return; }
+  if (!p.path.length) route(p, goal(p));
+  const t = p.path[0], d = dist(p, t), s = speed * dt;
+  if (d <= s) {
+    p.x = t.x; p.y = t.y; p.path.shift();
+    if (!p.path.length) { p.wait = 1.4 + rand(2.5); return true; }
+  } else {
+    p.face = Math.sign(Math.round(t.x - p.x));
+    p.x += (t.x - p.x) / d * s; p.y += (t.y - p.y) / d * s;
+    p.moving = true;
+  }
+}
+
+function gobble(k, v) {
+  v.alive = false; v.body = { t: time, x: v.x, y: v.y }; cool = 16;
+  snd(110, 0.3, 'sawtooth');
+  for (let i = 0; i < 20; i++) bits.push({ x: v.x, y: v.y, vx: rand(200) - 100, vy: rand(200) - 140, l: 0.4 + rand(0.6), c: pick(['#ffcf5c','#c98a4b','#fff4dc']) });
+  P.forEach(w => { if (w.alive && w !== k && dist(w, k) < (dark ? 80 : 200)) w.saw = k; });
+  if (v === me) { msg = 'You were gobbled into a sugar nap.'; if (mode === 'task') { clearInterval(timer); hide(); mode = 'play'; } }
+  const r = roomOf(k);
+  if (k !== me && r in CHUTE && rand(1) < 0.7) { Object.assign(k, chute(CHUTE[r])); k.path = []; }
+}
+function blackout() {
+  dark = 22; darkCool = 40; snd(70, 0.7, 'square');
+  msg = 'Blackout! Fix the fuse box in the Cellar.';
+  const h = P.filter(p => p !== me && p.alive && !p.gob && p.ai);
+  if (h.length) pick(h).fix = true;
+}
+
+function check() {
+  if (isPublic) {
+    const mine = tasks.filter(k => k.done).length;
+    $('fill').style.width = (mine / Math.max(1, tasks.length) * 100) + '%';
+    if (mine >= tasks.length && tasks.length > 0 && mode === 'play') {
+      clearInterval(timer); mode = 'end';
+      const reward = 200;
+      tokens += reward; saveWallet();
+      for (let i = 0; i < 45; i++) bits.push({ x: me.x, y: me.y, vx: rand(340) - 170, vy: rand(320) - 220, l: 1.2 + rand(1), c: pick(['#ffcf5c','#7ed957','#ef5b3c','#4d8fe0','#fff4dc']) });
+      show(
+        `<h1>Real Match Win!</h1><div class="win-banner"><span class="coin-icon">🪙</span>+${reward} Tokens!</div><p>Total Balance: <b>${tokens} Tokens</b></p>`,
+        [['Main menu', menu, 'btn-alt'], ['Marketplace', openMarket]]
+      );
+      [523,659,784,1047].forEach((f, i) => snd(f, 0.3, 'triangle', i * 0.14));
+    }
+    return;
+  }
+  const gob = P.find(p => p.gob), bakers = P.filter(p => !p.gob && p.alive);
+  const mine = tasks.filter(k => k.done).length;
+  const total = bakers.reduce((n, p) => n + (p === me ? 6 : 3), 0);
+  const done = bakers.reduce((n, p) => n + (p === me ? mine : p.done), 0);
+  $('fill').style.width = (total ? done / total * 100 : 0) + '%';
+  const end = practice ? (mine === 6 && ['Practice complete', 'Every order is baked!', true]) :
+    !gob ? null :
+    !gob.alive ? ['Bakers win!', gob.name + ' was the Gobbler.', !me.gob] :
+    bakers.length < 2 ? ['Gobbler wins!', gob.name + ' owns the bakery.', me.gob] :
+    done >= total && ['Bakers win!', 'All orders baked! The Gobbler was ' + gob.name + '.', !me.gob];
+  if (end) {
+    clearInterval(timer); mode = 'end';
+    const won = !!end[2];
+    const reward = won ? 100 : 0;
+    card.classList.remove('card-win', 'card-lose');
+    if (won) {
+      card.classList.add('card-win');
+      tokens += reward; saveWallet();
+      for (let i = 0; i < 60; i++) bits.push({ x: me.x, y: me.y, vx: rand(380) - 190, vy: rand(340) - 240, l: 1.2 + rand(1.1), c: pick(['#ffcf5c','#7ed957','#4d8fe0','#e86fa3','#fff4dc']) });
+      [523,659,784,1047].forEach((f, i) => snd(f, 0.3, 'triangle', i * 0.12));
+    } else {
+      card.classList.add('card-lose');
+      for (let i = 0; i < 40; i++) bits.push({ x: me.x, y: me.y, vx: rand(260) - 130, vy: rand(200) - 120, l: 0.9 + rand(0.9), c: pick(['#ef5b3c','#7a1228','#2a1018']) });
+      [220,185,155,110].forEach((f, i) => snd(f, 0.32, 'sawtooth', i * 0.16));
+    }
+    const rewardHtml = won
+      ? `<div class="win-banner"><span class="coin-icon">🪙</span>+${reward} Tokens!</div><p>Total Balance: <b>${tokens} Tokens</b></p>`
+      : `<div class="lose-banner">💀 DEFEAT</div><p>Better luck next bake!</p>`;
+    show(`<h1>${end[0]}</h1><p>${end[1]}</p>${rewardHtml}`, [['Main menu', () => { card.classList.remove('card-win', 'card-lose'); menu(); }, 'btn-alt'], ['Marketplace', () => { card.classList.remove('card-win', 'card-lose'); openMarket(); }]]);
+    lineup(gob ? [gob] : [me]);
+  }
+}
+
+function renderChat() {
+  const box = $('chat-box'); if (!box) return;
+  box.innerHTML = chatLog.map(m =>
+    `<div class="bubble ${m.name === me.name ? 'me' : ''}"><b>${m.name}</b>${m.text}</div>`
+  ).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat() {
+  if (!me.alive) return; // Cannot chat when killed
+  const inp = $('chat-in'); if (!inp) return;
+  const text = inp.value.trim(); if (!text) return;
+  inp.value = '';
+  chatLog.push({ name: me.name, text });
+  if (chatLog.length > 40) chatLog.shift();
+  renderChat();
+  if (isPublic) broadcast({ type: 'chat', name: me.name, text });
+}
+
+function meeting(who, found) {
+  clearInterval(timer); mode = 'meet'; keys = {}; joy = null;
+  [523,392,523,392].forEach((f, i) => snd(f, 0.22, 'triangle', i * 0.16));
+  const live = P.filter(p => p.alive);
+  const gob = P.find(p => p.gob);
+  const honest = live.filter(p => p !== me && !p.gob);
+  const witness = honest.find(p => p.saw && p.saw.alive);
+  const say = p => {
+    if (p === witness) return `I SAW ${p.saw === me ? 'you' : p.saw.name} gobble someone!`;
+    if (p.gob) return rand(1) < 0.6 ? `${pick(live.filter(q => q !== p)).name} was acting sus.` : `I was baking in ${pick(RN)}.`;
+    const r = roomOf(p), pal = live.find(q => q !== p && roomOf(q) === r);
+    return `I was in ${RN[r] || 'a hallway'}${pal ? ' with ' + pal.name : ''}.`;
+  };
+  const tally = mineVote => {
+    clearInterval(timer);
+    const v = {}, add = p => p && (v[p.name] = (v[p.name] || 0) + 1);
+    add(mineVote);
+    live.filter(p => p !== me && p.ai).forEach(p => {
+      const others = live.filter(q => q !== p);
+      if (!others.length) return;
+      if (p.gob) add(witness && witness.saw !== p ? witness.saw : pick(others));
+      else if (p.saw && p.saw.alive) add(p.saw);
+      else if (witness && witness.saw !== p && rand(1) < 0.7) add(witness.saw);
+      else if (rand(1) < 0.7) add(pick(others));
+    });
+    const top = Object.entries(v).sort((a, b) => b[1] - a[1]);
+    const out = top[0] && (!top[1] || top[0][1] > top[1][1]) ? P.find(p => p.name === top[0][0]) : null;
+    if (out) out.alive = false;
+    const text = out ? `${out.name} was sent home. ${out.gob ? 'That was the Gobbler!' : 'Not the Gobbler.'}` : 'Tie or skip. Everyone stays.';
+    show(`<h2>${text}</h2><p>Votes: ${top.map(e => e[0] + ' ' + e[1]).join(', ') || 'none'}</p>`, [['Continue', () => { spawn(); msg = text; hide(); mode = 'play'; }, 'btn-alt']]);
+    if (out) { const f = face(out); f.className = 'out'; card.prepend(f); snd(180, 0.8); }
+  };
+  const crackSvg = me.alive ? '' : `
+    <svg class="iphone-crack" viewBox="0 0 360 520" preserveAspectRatio="none">
+      <g stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <path d="M180 210 L120 90 L40 20 M120 90 L165 10"/>
+        <path d="M180 210 L260 120 L350 75 M260 120 L290 15"/>
+        <path d="M180 210 L295 250 L360 220 M295 250 L345 360"/>
+        <path d="M180 210 L215 350 L250 510 M215 350 L140 430"/>
+        <path d="M180 210 L75 265 L0 245 M75 265 L25 390"/>
+        <path d="M180 210 L150 250 L110 210 L180 175 L220 225 Z" stroke-width="1.4"/>
+      </g>
+      <g stroke="#fff" stroke-width="0.9" opacity=".6" fill="none">
+        <path d="M181 211 L121 91 L41 21"/>
+        <path d="M181 211 L261 121 L351 76"/>
+        <path d="M181 211 L216 351 L251 511"/>
+      </g>
+    </svg>`;
+  const inputHtml = me.alive
+    ? `<div class="iphone-input"><input id="chat-in" type="text" placeholder="iMessage..." maxlength="120"><button id="chat-send" class="btn-blue">Send</button></div>`
+    : `<div class="iphone-dead-note">📱 Signal lost — you can't chat when killed.</div>`;
+  show(
+    `<div class="iphone-shell">
+      <div class="iphone-notch"></div>
+      <div class="iphone-screen">
+        ${crackSvg}
+        <div class="iphone-header">
+          <b>${found ? 'Sleeper Found!' : 'Bell Meeting'}</b>
+          <span>${who === me ? 'You' : who.name} · <b id="sec" style="color:#ff3b30">35</b>s</span>
+        </div>
+        <div id="list" class="iphone-list"></div>
+        <div id="chat-box" class="iphone-chat"></div>
+        ${inputHtml}
+      </div>
+    </div>`,
+    [[me.alive ? 'Skip vote' : 'Watch', () => tally()]]
+  );
+  live.forEach(p => {
+    const row = document.createElement('div'); row.className = 'iphone-row';
+    row.append(face(p));
+    row.insertAdjacentHTML('beforeend', `<div class="meta"><b>${p.name}</b><span>${p === me ? 'Who seems sus?' : say(p)}</span></div>`);
+    if (me.alive && p !== me) {
+      const b = document.createElement('button'); b.textContent = 'Vote'; b.className = 'btn-red'; b.onclick = () => tally(p);
+      row.append(b);
+    }
+    $('list').append(row);
+  });
+  if (me.alive) {
+    $('chat-send').onclick = sendChat;
+    $('chat-in').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+  }
+  renderChat();
+  let left = 35;
+  timer = setInterval(() => { const el = $('sec'); if (el) el.textContent = --left; if (left <= 0) tally(); }, 1000);
+}
+
+function task(k) {
+  clearInterval(timer); mode = 'task'; keys = {}; joy = null;
+  const close = () => { clearInterval(timer); hide(); mode = 'play'; };
+  const done = () => { k.done = true; snd(660, 0.14); snd(990, 0.25, 'sine', 0.1); close(); };
+  const quit = ['Step away', close];
+  if (k.kind === 0) {
+    let n = 0;
+    const view = () => show(`<h2>Knead the dough</h2><p>Alternate Left & Right (${10 - n} left)</p><div style="font-size:${48 + n * 4}px">🍞</div>`, [['Left', () => tap(0)], ['Right', () => tap(1)], quit]);
+    const tap = s => { if (s === n % 2) { snd(160 + n * 20, 0.08); if (++n >= 10) return done(); view(); } };
+    view();
+  } else if (k.kind === 1) {
+    let n = 0, pos = 0, t = 0;
+    show('<h2>Pull 3 loaves on time</h2><p id="n">0 of 3</p><div style="position:relative;height:30px;background:#ddd;border-radius:8px;overflow:hidden"><i style="position:absolute;left:36%;width:28%;height:100%;background:#7ed957"></i><i id="m" style="position:absolute;width:8px;height:100%;background:#3a2150"></i></div>',
+      [['Pull!', () => { if (pos > 34 && pos < 64) { snd(500 + n * 150, 0.1); if (++n >= 3) return done(); } else { n = 0; snd(90, 0.2, 'square'); } $('n').textContent = n + ' of 3'; }, 'btn-alt'], quit]);
+    timer = setInterval(() => { t += 0.02 * (2.5 + n); pos = 50 + 49 * Math.sin(t); const el = $('m'); if (el) el.style.left = pos + '%'; }, 20);
+  } else if (k.kind === 2) {
+    const I = ['🥚','🧈','🍓','🍫'], seq = [0,0,0,0].map(() => rand(4) | 0); let i = -1;
+    show(`<h2>Remember the recipe</h2><p id="r" style="font-size:32px">${seq.map(s => I[s]).join(' ')}</p>`,
+      [...I.map((e, j) => [e, () => { if (i < 0) return; if (j !== seq[i]) { snd(90, 0.2, 'square'); return task(k); } snd(420 + j * 90, 0.1); if (++i > 3) return done(); $('r').textContent = '✔ '.repeat(i); }]), quit]);
+    timer = setTimeout(() => { i = 0; if ($('r')) $('r').textContent = 'Your turn!'; }, 2400);
+  } else if (k.kind === 3) {
+    let n = 0;
+    show('<h2>Shoo the mouse 5 times</h2><div style="position:relative;height:190px;background:#e8dcc0;border-radius:12px"><button id="mouse" style="position:absolute;font-size:26px">🐭</button></div>', [quit]);
+    const hop = () => { const m = $('mouse'); if (!m) return; m.style.left = rand(75) + '%'; m.style.top = rand(65) + '%'; };
+    hop(); timer = setInterval(hop, 950);
+    $('mouse').onpointerdown = () => { snd(800, 0.06); if (++n >= 5) done(); else hop(); };
+  } else if (k.kind === 4) {
+    let n = 0;
+    show('<h2>Frosting Swirl</h2><p id="fr">0% frosted</p><button id="swirl-btn" class="btn-alt" style="font-size:20px;padding:16px 26px">Swirl Frosting</button>', [quit]);
+    $('swirl-btn').onclick = () => { n += 20; snd(400 + n * 4, 0.08); if ($('fr')) $('fr').textContent = n + '% frosted'; if (n >= 100) done(); };
+  } else {
+    let w = 20;
+    show('<h2>Rolling Pin Stretch</h2><div style="height:26px;background:#ddd;border-radius:12px;overflow:hidden;margin:10px 0"><div id="dough" style="height:100%;width:20%;background:#f2c98a"></div></div>',
+      [['Roll!', () => { w = Math.min(100, w + 16); snd(240 + w * 3, 0.08); if ($('dough')) $('dough').style.width = w + '%'; if (w >= 100) done(); }, 'btn-alt'], quit]);
+  }
+}
+
+function near() {
+  const a = me.alive && mode === 'play', g = a && me.gob;
+  return {
+    use: a && !me.gob && (dark && dist(me, FUSE) < 70 ? 'fuse' : tasks.find(k => !k.done && dist(me, k) < 62)),
+    report: a && P.find(p => p.body && dist(me, p.body) < 90),
+    bell: a && !practice && bells && dist(me, mid(4)) < 80,
+    gobble: g && cool <= 0 && P.find(p => p !== me && p.alive && dist(me, p) < 65),
+    chute: g && Object.keys(CHUTE).find(i => dist(me, chute(i)) < 55),
+    blackout: g && !dark && darkCool <= 0
+  };
+}
+function act(a) {
+  if (mode !== 'play') return;
+  const t = near()[a]; if (!t) return; audio();
+  if (a === 'use') { if (t === 'fuse') { dark = 0; msg = 'You fixed the lights.'; snd(700, 0.2); } else task(t); }
+  if (a === 'report') meeting(me, true);
+  if (a === 'bell') { bells = 0; meeting(me, false); }
+  if (a === 'gobble') gobble(me, t);
+  if (a === 'chute') { Object.assign(me, chute(CHUTE[t])); snd(250, 0.2, 'triangle'); }
+  if (a === 'blackout') blackout();
+}
+const btn = {};
+for (const k in ACT) { btn[k] = document.createElement('button'); btn[k].onclick = () => act(k); $('acts').append(btn[k]); }
+
+onkeydown = e => {
+  const k = e.key.toLowerCase();
+  if (k.startsWith('arrow')) e.preventDefault();
+  keys[k] = true;
+  if (mode === 'play') {
+    const a = Object.keys(ACT).find(a => ACT[a][1] === k);
+    if (a) act(a);
+  }
+};
+onkeyup = e => keys[e.key.toLowerCase()] = false;
+cv.onpointerdown = e => { audio(); joy = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; };
+onpointermove = e => { if (joy && e.pointerId === joy.id) { joy.dx = e.clientX - joy.x; joy.dy = e.clientY - joy.y; } };
+onpointerup = onpointercancel = e => { if (joy && e.pointerId === joy.id) joy = null; };
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Sound off' : 'Sound on'; };
+$('btn-market').onclick = () => { audio(); openMarket(); };
+$('btn-public').onclick = () => { audio(); openPublicServers(); };
+$('btn-avatar').onclick = () => { audio(); openAvatar(); };
+$('btn-settings').onclick = () => { audio(); openSettings(); };
+$('spec-prev').onclick = () => { specIdx--; };
+$('spec-next').onclick = () => { specIdx++; };
+
+let netTick = 0;
+function update(dt) {
+  cool -= dt; darkCool -= dt;
+  if (dark && (dark -= dt) <= 0) { dark = 0; msg = 'The lights are back.'; }
+  let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  let dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  if (joy && Math.hypot(joy.dx, joy.dy) > 10) { dx = joy.dx; dy = joy.dy; }
+  const l = Math.hypot(dx, dy);
+  me.moving = l > 0 && mode === 'play';
+  if (me.moving) {
+    const s = 210 * dt / l;
+    if (walk(me.x + dx * s, me.y)) me.x += dx * s;
+    if (walk(me.x, me.y + dy * s)) me.y += dy * s;
+    me.face = Math.sign(Math.round(dx / l));
+    if (settings.trails && Math.random() < 0.35) trails.push({ x: me.x, y: me.y + 18, l: 0.6, c: me.gob ? '#5a2244' : '#fff4dc' });
+  }
+  if (isPublic) {
+    netTick += dt;
+    if (netTick > 0.08) {
+      netTick = 0;
+      broadcast({ type: 'state', player: { name: me.name, x: me.x, y: me.y, color: me.color, fur: me.fur, ears: me.ears, hat: me.hat, alive: me.alive } });
+    }
+    const now = Date.now();
+    for (const [id, peer] of remotePeers) {
+      if (now - peer.ts > 6000) remotePeers.delete(id);
+    }
+    P = [me, ...remotePeers.values()];
+  } else {
+    for (const p of P) {
+      if (p === me || !p.alive || !p.ai) continue;
+      if (aiStep(p, dt, p.gob && cool <= 0 ? 165 : 145)) {
+        if (dark && dist(p, FUSE) < 30) { dark = 0; p.fix = false; msg = p.name + ' fixed the lights.'; }
+        else if (!p.gob && p.done < 3 && rand(1) < 0.15) p.done++;
+      }
+      if (p.gob) {
+        if (cool <= 0) {
+          const prey = P.find(q => q !== p && q.alive && dist(p, q) < 55);
+          if (prey && (dark || !P.some(w => w.alive && w !== p && w !== prey && dist(w, p) < 170) || rand(1) < 0.004)) gobble(p, prey);
+        }
+        if (!dark && darkCool <= 0 && rand(1) < dt * 0.04) blackout();
+      } else if (P.some(v => v.body && time - v.body.t > 2 && dist(v.body, p) < 100)) {
+        return meeting(p, true);
+      }
+    }
+  }
+  check();
+}
+
+function prop(k, x, y) {
+  const R = (a, b, w, h, f) => { X.fillStyle = f; X.fillRect(x + a, y + b, w, h); };
+  const O = (a, b, r, f) => { X.fillStyle = f; X.beginPath(); X.arc(x + a, y + b, r, 0, 7); X.fill(); };
+  R(-34, 20, 68, 8, '#0003');
+  if (k === 'o') { R(-8,-44,16,18,'#3a3a44'); R(-32,-28,64,50,'#4b4b57'); R(-22,-12,44,26,`hsl(${28 + Math.sin(time * 7 + x) * 10},95%,55%)`); O(-20,-20,4,'#ddd'); O(20,-20,4,'#ddd'); }
+  if (k === 't') { R(-32,10,8,16,'#6a4226'); R(24,10,8,16,'#6a4226'); R(-38,-8,76,20,'#8a5a34'); O(-14,-14,11,'#fff4dc'); O(14,-16,10,'#e86fa3'); O(14,-27,4,'#c0392b'); }
+  if (k === 's') { O(-16,4,19,'#e8dcc0'); O(15,6,17,'#d9c9a4'); O(0,-16,15,'#efe5cc'); }
+  if (k === 'b') { O(0,0,27,'#6a4226'); O(0,0,21,'#a8714a'); R(-25,-10,50,4,'#444'); R(-25,7,50,4,'#444'); }
+  if (k === 'h') { R(-36,-32,72,56,'#7a4e30'); R(-36,-6,72,4,'#5a3820'); [-22,0,22].forEach(d => { O(d,-16,8,'#ffcf5c'); O(d,10,9,'#ef5b3c'); }); }
+  if (k === 'p') { R(-14,4,28,20,'#b5653a'); O(-11,-6,14,'#3f8f3a'); O(11,-8,14,'#55a845'); O(0,-21,13,'#67bd52'); }
+  if (k === 'i') { R(-28,-28,56,50,'#d6f3ff'); R(-20,-20,10,30,'#fff'); }
+}
+
+function draw() {
+  const W = innerWidth, H = innerHeight, r = devicePixelRatio || 1;
+  if (cv.width !== (W * r | 0) || cv.height !== (H * r | 0)) { cv.width = W * r; cv.height = H * r; }
+  const baseZ = Math.max(0.65, Math.min(1.4, Math.min(W, H) / 560));
+  const z = baseZ * settings.zoom;
+  const aliveList = P.filter(p => p.alive && p !== me);
+  let specTarget = me;
+  if (mode === 'play' && !me.alive && aliveList.length) {
+    specIdx = ((specIdx % aliveList.length) + aliveList.length) % aliveList.length;
+    specTarget = aliveList[specIdx];
+  }
+  const f = mode === 'menu' ? { x: 720 + Math.sin(time / 6) * 420, y: 570 + Math.cos(time / 8) * 300 } : specTarget;
+  const all = [...rooms, ...halls];
+  const text = (s, x, y, font, col) => { X.font = font; X.fillStyle = col; X.textAlign = 'center'; X.fillText(s, x, y); };
+
+  X.setTransform(r, 0, 0, r, 0, 0);
+  // Deep-space nebula backdrop
+  const bg = X.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0c0716'); bg.addColorStop(0.5, '#1d1030'); bg.addColorStop(1, '#100a20');
+  X.fillStyle = bg; X.fillRect(0, 0, W, H);
+  STARS.forEach(s => {
+    X.globalAlpha = 0.35 + 0.55 * Math.sin(time * s.s + s.p);
+    X.fillStyle = '#fff4dc';
+    X.fillRect(s.x * W, s.y * H, s.r, s.r);
+  });
+  X.globalAlpha = 1;
+
+  X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-f.x, -f.y);
+  // Hull trim
+  X.fillStyle = '#3d241c';
+  all.forEach(a => X.fillRect(a.x - 14, a.y - 26, a.w + 28, a.h + 40));
+  X.fillStyle = '#9a7458';
+  halls.forEach(a => X.fillRect(a.x, a.y, a.w, a.h));
+  rooms.forEach((a, i) => {
+    X.fillStyle = FLOOR[i]; X.fillRect(a.x, a.y, a.w, a.h);
+    X.strokeStyle = '#ffcf5c33'; X.lineWidth = 3; X.strokeRect(a.x + 3, a.y + 3, a.w - 6, a.h - 6);
+    X.fillStyle = '#0001';
+    for (let u = 0; u < 9; u++) for (let v = u % 2; v < 7; v += 2) X.fillRect(a.x + u * 40, a.y + v * 40, 40, v === 6 ? 20 : 40);
+    // Cozy center rug
+    X.fillStyle = 'rgba(255,244,220,0.14)';
+    X.beginPath(); X.ellipse(a.x + 180, a.y + 135, 92, 54, 0, 0, 7); X.fill();
+    text(a.n, a.x + 180, a.y + 28, 'bold 20px Georgia', '#fffd');
+    [[75,60],[285,60],[75,215]].forEach(([u, v], j) => prop('sstoootbhbbbhhptthiihhhsppp'[i * 3 + j], a.x + u, a.y + v));
+  });
+  Object.keys(CHUTE).forEach(i => {
+    const c = chute(i);
+    X.fillStyle = '#3a2a2a'; X.fillRect(c.x - 24, c.y - 18, 48, 36);
+    X.fillStyle = '#998'; for (let u = -18; u < 20; u += 9) X.fillRect(c.x + u, c.y - 14, 3, 28);
+    text('CHUTE', c.x, c.y - 22, 'bold 10px sans-serif', '#ffcf5c');
+  });
+  X.fillStyle = dark ? '#ef5b3c' : '#667'; X.fillRect(FUSE.x - 18, FUSE.y - 24, 36, 44);
+  text('⚡', FUSE.x, FUSE.y + 6, '24px sans-serif', '#ffcf5c');
+  text('🔔', mid(4).x, mid(4).y + 14, '44px sans-serif', '#fc0');
+  tasks.forEach(k => {
+    if (k.done) return;
+    text('★', k.x, k.y + Math.sin(time * 5) * 5, 'bold 34px sans-serif', '#ffe14d');
+    text(TASK_NAMES[k.kind] || 'Task', k.x, k.y + 20, 'bold 11px sans-serif', '#fff');
+  });
+
+  trails.forEach(tr => { X.globalAlpha = tr.l; X.fillStyle = tr.c; X.beginPath(); X.arc(tr.x, tr.y, 4, 0, 7); X.fill(); });
+  X.globalAlpha = 1;
+
+  const things = [];
+  P.forEach(p => { if (p.body) things.push([p, p.body, true]); if (p.alive || p === me) things.push([p, p, false]); });
+  things.sort((a, b) => a[1].y - b[1].y).forEach(([p, q, asleep]) => {
+    X.globalAlpha = !asleep && !p.alive ? 0.45 : 1;
+    chef(X, { ...p, body: asleep }, q.x, q.y, time);
+    text(asleep ? p.name + ' 💤' : p.name, q.x, q.y + 42, 'bold 13px sans-serif', p === me && me.gob ? '#ff7b7b' : '#fff');
+    X.globalAlpha = 1;
+  });
+  bits.forEach(b => { X.fillStyle = b.c; X.fillRect(b.x, b.y, 5, 5); });
+
+  X.setTransform(r, 0, 0, r, 0, 0);
+  if (mode !== 'menu' && me.alive) {
+    const v = (dark && !me.gob ? 125 : 410) * z;
+    const g = X.createRadialGradient(W / 2, H / 2, v * 0.55, W / 2, H / 2, v);
+    g.addColorStop(0, 'rgba(14,8,24,0)');
+    g.addColorStop(1, `rgba(14,8,24,${settings.vignette})`);
+    X.fillStyle = g; X.fillRect(0, 0, W, H);
+  }
+  if (mode === 'play' && settings.minimap) {
+    const s = 0.085, ox = W - 1440 * s - 10, oy = 56;
+    const dot = (p, c, n) => { X.fillStyle = c; X.beginPath(); X.arc(ox + p.x * s, oy + p.y * s, n, 0, 7); X.fill(); };
+    X.fillStyle = '#000b'; X.fillRect(ox - 4, oy - 4, 1440 * s + 8, 1140 * s + 8);
+    X.fillStyle = '#9a7458'; all.forEach(a => X.fillRect(ox + a.x * s, oy + a.y * s, a.w * s, a.h * s));
+    tasks.forEach(k => k.done || dot(k, '#ffe14d', 3.5));
+    if (dark) dot(FUSE, '#ef5b3c', 4);
+    dot(me, '#2ee6d6', 4);
+  }
+  if (joy) {
+    const m = Math.min(1, 40 / (Math.hypot(joy.dx, joy.dy) || 1));
+    [[joy.x, joy.y, 44, '#fff3'], [joy.x + joy.dx * m, joy.y + joy.dy * m, 20, '#fff9']].forEach(([x, y, n, c]) => {
+      X.fillStyle = c; X.beginPath(); X.arc(x, y, n, 0, 7); X.fill();
+    });
+  }
+}
+
+function hud() {
+  const on = mode === 'play' || mode === 'task';
+  $('hud').style.display = $('acts').style.display = on ? '' : 'none';
+  const aliveOthers = P.filter(p => p.alive && p !== me);
+  const specOn = mode === 'play' && !me.alive && aliveOthers.length > 0;
+  $('spec-bar').style.display = specOn ? 'flex' : 'none';
+  if (specOn) {
+    const t = aliveOthers[((specIdx % aliveOthers.length) + aliveOthers.length) % aliveOthers.length];
+    $('spec-name').textContent = `Spectating: ${t.name}`;
+  }
+  if (!on) return;
+  const n = near();
+  $('msg').textContent = msg;
+  $('info').textContent = isPublic
+    ? `${currentServer.name} · ${P.length}/${currentServer.max} real players`
+    : (me.gob ? 'You are the Gobbler' : `Orders: ${tasks.filter(k => k.done).length} of ${tasks.length}`);
+  for (const k in ACT) {
+    btn[k].hidden = ['gobble','chute','blackout'].includes(k) ? !me.gob : k === 'use' ? me.gob : k === 'bell' && practice;
+    btn[k].disabled = !n[k];
+    const s = ACT[k][0] + (k === 'gobble' && cool > 0 ? ' ' + Math.ceil(cool) : k === 'blackout' && darkCool > 0 ? ' ' + Math.ceil(darkCool) : '');
+    if (btn[k].textContent !== s) btn[k].textContent = s;
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+  last = now; time += dt;
+  if (mode === 'menu') P.forEach(p => p.ai && aiStep(p, dt, 70));
+  if (mode === 'play' || mode === 'task') update(dt);
+  bits = bits.filter(b => (b.l -= dt) > 0);
+  bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 300 * dt; });
+  trails = trails.filter(tr => (tr.l -= dt) > 0);
+  draw(); hud();
+  requestAnimationFrame(loop);
+}
+
+function runLoader() {
+  const lc = $('load-cv'), lx = lc.getContext('2d');
+  const msgs = ['COPYRIGHT MUSIC!','Preheating the bakery ovens...','Dusting the Flour Mill...','Watch out for the Gobbler!'];
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct += 25;
+    $('load-fill').style.width = Math.min(100, pct) + '%';
+    $('load-msg').textContent = msgs[Math.min(msgs.length - 1, (pct / 26) | 0)];
+    lx.clearRect(0, 0, 320, 120);
+    chef(lx, { ...avatar, moving: 1, face: 1 }, 95, 82, pct / 20);
+    chef(lx, { color: '#4a1b3d', fur: '#8f5a7a', ears: 0, hat: 'crown', gob: true, showEvil: true, moving: 1, face: -1 }, 225, 82, pct / 20);
+    if (pct >= 100) {
+      clearInterval(iv);
+      $('loader').classList.add('done');
+      setTimeout(() => $('loader').remove(), 450);
+    }
+  }, 220);
+}
+
+function initGame() {
+  try {
+    initAccount();
+    menu();
+    requestAnimationFrame(loop);
+    runLoader();
+  } catch (err) {
+    console.error('Crumbs of Doubt failed to boot:', err);
+    modal.style.display = 'flex';
+    card.innerHTML = '<h2>Could not start game</h2><p>' + String(err.message || err) + '</p>';
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initGame);
+} else {
+  initGame();
+}
+</script>
+</body>
+</html>
